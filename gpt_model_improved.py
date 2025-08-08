@@ -1,3 +1,4 @@
+# Paste full contents of train_gpt_large.py here
 #!/usr/bin/env python3
 """
 Improved GPT-style transformer model classes.
@@ -195,4 +196,4 @@ class GPTModel(nn.Module):
             # Append to the sequence
             idx = torch.cat((idx, idx_next), dim=1)
         
-        return idx 
+        return idx

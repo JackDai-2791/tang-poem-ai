@@ -1,2 +1,5 @@
-torch>=1.9.0
-numpy>=1.21.0 
+flask>=3.0
+flask-cors>=4.0
+torch>=2.1
+# optional translation (comment out if you don’t want it in your env)
+googletrans==4.0.0rc1
