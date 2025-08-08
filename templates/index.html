@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #222;
+      --muted: #666;
+      --primary: #0d6efd;
+      --primary-hover: #0b5ed7;
+      --border: #e5e5e5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0; padding: 24px;
+    }
+    h1 { text-align: center; margin: 0 0 16px; font-weight: 700; }
+    p.sub { text-align: center; color: var(--muted); margin: 0 0 24px; }
+
+    #container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    .title {
+      font-size: 36px;
+      font-weight: bold;
+      text-align: center;
+      background: linear-gradient(to right, #b8860b, #8b0000);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      text-align: center;
+      color: #8b0000;
+      margin-bottom: 20px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row.full { grid-template-columns: 1fr; }
+    label { font-size: 0.95rem; color: var(--muted); display: block; margin-bottom: 6px; }
+    select, input[type="text"], input[type="number"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 1rem; background: #fff;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+    button {
+      padding: 10px 16px; border: 0; border-radius: 8px; color: #fff;
+      background: var(--primary); cursor: pointer; font-weight: 600;
+    }
+    button:hover { background: var(--primary-hover); }
+    .checkbox { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+
+    #output {
+      margin-top: 18px; border-top: 1px dashed var(--border); padding-top: 16px;
+    }
+    .poem {
+      background: #fafafa; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; margin-bottom: 12px;
+    }
+    .poem h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .poem pre {
+      white-space: pre-wrap; word-wrap: break-word;
+      margin: 0; font-size: 1.05rem; line-height: 1.6;
+    }
+    .en {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; color: #333;
+      font-size: 0.98rem;
+    }
+    /* Poem display cards */
+    .poem-card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    /* Two columns on desktop, one column on narrow screens */
+    .poem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 800px) {
+    .poem-grid { grid-template-columns: 1fr; }
+    }
+
+    .poem-panel h3 {
+      margin: 0 0 6px 0;
+      font-size: 1em;
+      color: #444;
+    }
+
+    .poem-panel pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.5;
+    }
+
+    #error { display: none; background: #ffe9e9; color: #8b0000; border: 1px solid #ffb3b3;
+      padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
+    #loader {
+      display: none; align-items: center; gap: 10px; color: var(--muted); margin-top: 12px;
+    }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 3px solid #ddd; border-top-color: var(--primary);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .foot {
+      text-align: center; margin-top: 18px; color: var(--muted); font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">AI 写唐诗</div>
+  <div class="subtitle">Tang Poem Generator</div>
+  <p class="sub">Pick a starting character or enter your own. Optional: sentiment + English translation.</p>
+
+  <div id="container">
+    <div class="row">
+      <div>
+        <label for="promptSelect">Choose a prompt character</label>
+        <select id="promptSelect">
+          <!-- ~85 curated starters -->
+          <option value="春">春</option><option value="夜">夜</option><option value="山">山</option>
+          <option value="風">風</option><option value="月">月</option><option value="花">花</option>
+          <option value="君">君</option><option value="江">江</option><option value="雲">雲</option>
+          <option value="心">心</option><option value="夢">夢</option><option value="思">思</option>
+          <option value="星">星</option><option value="雨">雨</option><option value="柳">柳</option>
+          <option value="酒">酒</option><option value="雪">雪</option><option value="海">海</option>
+          <option value="路">路</option><option value="孤">孤</option><option value="愁">愁</option>
+          <option value="秋">秋</option><option value="夏">夏</option><option value="冬">冬</option>
+          <option value="晨">晨</option><option value="暮">暮</option><option value="城">城</option>
+          <option value="樓">樓</option><option value="寺">寺</option><option value="馬">馬</option>
+          <option value="鶴">鶴</option><option value="鷗">鷗</option><option value="漁">漁</option>
+          <option value="竹">竹</option><option value="琴">琴</option><option value="書">書</option>
+          <option value="官">官</option><option value="客">客</option><option value="別">別</option>
+          <option value="歸">歸</option><option value="長">長</option><option value="清">清</option>
+          <option value="靜">靜</option><option value="寂">寂</option><option value="川">川</option>
+          <option value="溪">溪</option><option value="潭">潭</option><option value="沙">沙</option>
+          <option value="岸">岸</option><option value="舟">舟</option><option value="帆">帆</option>
+          <option value="燈">燈</option><option value="燭">燭</option><option value="茶">茶</option>
+          <option value="劍">劍</option><option value="詩">詩</option><option value="詞">詞</option>
+          <option value="鶯">鶯</option><option value="燕">燕</option><option value="蝶">蝶</option>
+          <option value="松">松</option><option value="柏">柏</option><option value="梅">梅</option>
+          <option value="蓮">蓮</option><option value="荷">荷</option><option value="菊">菊</option>
+          <option value="桂">桂</option><option value="蘭">蘭</option><option value="苔">苔</option>
+          <option value="露">露</option><option value="霜">霜</option><option value="霞">霞</option>
+          <option value="嶺">嶺</option><option value="峰">峰</option><option value="嵐">嵐</option>
+          <option value="泉">泉</option><option value="谷">谷</option><option value="洞">洞</option>
+          <option value="煙">煙</option><option value="雁">雁</option><option value="鷹">鷹</option>
+          <option value="">（自定义请在下方输入）</option>
+        </select>
+      </div>
+      <div>
+        <label for="customPrompt">Or enter a custom Chinese character / phrase</label>
+        <input type="text" id="customPrompt" placeholder="例如：秋風 / 江月 / 相思" />
+        <div class="small">If provided, this overrides the dropdown.</div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <div>
+        <label for="sentiment">Sentiment (soft constraint)</label>
+        <select id="sentiment">
+          <option value="neutral">Neutral / 朴素</option>
+          <option value="romantic">Romantic / 浪漫</option>
+          <option value="nostalgic">Nostalgic / 怀旧</option>
+          <option value="melancholic">Melancholic / 忧伤</option>
+          <option value="celebratory">Celebratory / 欢庆</option>
+        </select>
+      </div>
+      <div>
+        <label for="numPoems">Number of poems</label>
+        <input type="number" id="numPoems" min="1" max="10" value="1" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="genBtn">Generate</button>
+      <label class="checkbox">
+        <input type="checkbox" id="translate" />
+        Translate to English
+      </label>
+    </div>
+
+    <div id="loader"><div class="spinner"></div>Generating…</div>
+    <div id="error"></div>
+    <div id="output"></div>
+
+  </div>
+
+  <script>
+    const genBtn = document.getElementById('genBtn');
+    const output = document.getElementById('output');
+    const errorBox = document.getElementById('error');
+    const loader = document.getElementById('loader');
+
+    function showError(msg) {
+      errorBox.style.display = 'block';
+      errorBox.textContent = msg;
+    }
+    function clearError() { errorBox.style.display = 'none'; errorBox.textContent = ''; }
+    function setLoading(v) { loader.style.display = v ? 'flex' : 'none'; genBtn.disabled = v; }
+
+    document.getElementById('genBtn').addEventListener('click', async () => {
+      clearError();
+      output.innerHTML = '';
+      setLoading(true);
+
+      const selectedPrompt = document.getElementById('promptSelect').value;
+      const customPrompt = document.getElementById('customPrompt').value.trim();
+      const prompt = customPrompt || selectedPrompt;
+      const sentiment = document.getElementById('sentiment').value;
+      const numPoems = parseInt(document.getElementById('numPoems').value || '1', 10);
+      const translate = document.getElementById('translate').checked;
+
+      if (!prompt) {
+        setLoading(false);
+        return showError('Please select or enter a prompt.');
+      }
+
+      try {
+        const resp = await fetch('http://127.0.0.1:5000/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, sentiment, translate, num_poems: numPoems })
+        });
+
+        if (!resp.ok) {
+          const t = await resp.text();
+          throw new Error(`HTTP ${resp.status}: ${t}`);
+        }
+
+        const data = await resp.json();
+
+        // Robust: backend may return {poems:[{poem,translation?},...]} or {poem:"..."}
+        let poemsArray = [];
+        if (Array.isArray(data.poems)) {
+            poemsArray = data.poems.map((poemText, idx) => ({
+                poem: poemText,
+                translation: Array.isArray(data.translations) ? data.translations[idx] || "" : ""
+            }));
+        } else if (typeof data.poem === 'string') {
+            poemsArray = [{ poem: data.poem, translation: data.translation || "" }];
+        } else {
+            throw new Error('Unexpected response shape from backend');
+        }
+
+        output.innerHTML = poemsArray.map((p, i) => {
+          const zh = (p.poem || '').trim();
+          const en = (p.translation || '').trim();
+          return `
+            <div class="poem-card">
+              <div class="poem-grid">
+                <div class="poem-panel">
+                  <h3>Poem ${i + 1}</h3>
+                  <pre>${zh || '[empty]'}</pre>
+                </div>
+                <div class="poem-panel">
+                  <h3>English</h3>
+                  <pre>${en || '[empty]'}</pre>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+
+      } catch (err) {
+        console.error(err);
+        showError(err.message || 'Request failed.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
