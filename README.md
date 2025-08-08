@@ -16,16 +16,35 @@ A GPT-style Transformer model for generating Tang dynasty poems in Chinese, trai
 ---
 
 ## 📁 File Structure
+
+```
 tang-poem-ai/
-├── app.py # Flask backend
-├── gpt_model_improved.py # GPT model implementation
-├── templates/
-│ └── index.html # Frontend interface
-├── tang_large_meta.pkl # Model metadata (not in Git)
-├── gpt_tang_large_model.pt # Trained model weights (not in Git)
-├── README.md # Project documentation
-└── requirements.txt # Python dependencies
-> Dataset `.bin` and `.pkl` files are **not** stored in Git — keep them locally.
+├── 📄 Model Architecture
+│   └── gpt_model_improved.py     # Improved GPT model with pre-layer norm
+│
+├── 🎯 Training Scripts
+│   ├── train_gpt_large.py        # Large model training
+│   └── generate_gpt_large.py     # Large model generation
+│
+├── 📊 Dataset Preparation
+│   ├── extract_tang_poems.py     # Extract from 全唐诗 repository
+│   ├── create_large_dataset.py   # Create 5,000-poem subset
+│   └── prepare_large_dataset.py  # Prepare large dataset
+│
+├── 🚀 Colab Setup
+│   ├── COLAB_SETUP.md            # Comprehensive Colab guide
+│   ├── colab_setup.py            # Colab setup script
+│   └── tang_poem_ai_colab.ipynb  # Colab notebook template
+│
+├── 🌐 Web Application
+│   ├── app.py # Flask backend
+│   └── templates/
+│     └── index.html # Frontend interface
+│
+└── 📖 Documentation
+    ├── README.md                 # This file
+    └── requirements.txt # Python dependencie
+```
 
 ---
 
@@ -39,33 +58,49 @@ tang-poem-ai/
 ---
 
 ## 🌐 Web Application
-Run locally:
-```bash
-python app.py
-Then open http://127.0.0.1:5000 in your browser.
+### Run locally:
+   - python app.py  
+   - Then open http://127.0.0.1:5000 in your browser.
 
-Web App Features
+### Web App Features:
+- 🎯 Choose starting character from predefined prompt list
+- 📝 Generates original Tang-style Chinese poem
+- 🌎 Optional side-by-side English translation
+- ⚡ Instant generation with clear, modern UI
 
-🎯 Choose starting character from predefined prompt list
+## 🔮 Future Plans
+- 🧮 Reasoning-enhanced poem generation
 
-📝 Generates original Tang-style Chinese poem
+- 🎯 Reinforcement Learning with Human Feedback (RLHF / RLFT)
 
-🌎 Optional side-by-side English translation
+- 🎭 Sentiment-controlled generation
 
-⚡ Instant generation with clear, modern UI
+- 📚 Training on full Tang poem dataset
 
-🔮 Future Plans
-🧮 Reasoning-enhanced poem generation
+- ☁ Deployment to public demo site
 
-🎯 Reinforcement Learning with Human Feedback (RLHF / RLFT)
+## 📚 Dataset Information
 
-🎭 Sentiment-controlled generation
+### Source
+- **Repository**: [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)
+- **Content**: Complete Tang dynasty poems (全唐诗)
+- **Format**: Traditional Chinese characters
+- **Size**: 100,706 poems total
 
-📚 Training on full Tang poem dataset
+### Processing
+- **Character-level tokenization**: Each character = one token
+- **Vocabulary size**: 5,618 unique characters
+- **Encoding**: UTF-8 with proper Chinese character handling
 
-☁ Deployment to public demo site
 
-📄 License
-This project is licensed under the MIT License.
+## 📄 License
+- This project is licensed under the MIT License.
 
-💡 Happy poem-making!
+## 🙏 Acknowledgments
+
+- **Dataset**: [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) repository
+- **Architecture**: Inspired by GPT and transformer research
+- **Implementation**: Built with PyTorch
+
+
+**💡 Happy poem-making!**
